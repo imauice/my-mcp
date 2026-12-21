@@ -5,31 +5,33 @@
 
 A lightweight TypeScript starter library for building Model Context Protocol (MCP) servers using the official MCP SDK.
 
-> This README describes the planned v1.2.0 release. The library API is under development; install v1.2.0 from npm only after it has been published.
+**Release:** v1.2.1
+
+- [GitHub repository](https://github.com/imauice/my-mcp)
+- [npm package](https://www.npmjs.com/package/@wachirut/my-mcp)
 
 ## Features
 
-- Create custom MCP servers with a reusable server factory.
-- Register custom tools using Zod schemas.
-- Serve local MCP clients over STDIO.
-- Run the bundled Streamable HTTP example server from source.
-- Use standard text, JSON and error response helpers.
-- Optionally register seven built-in example tools.
-- TypeScript declarations and ESM support.
+- Reusable MCP server factory and custom tools with Zod schemas.
+- STDIO transport API and bundled Streamable HTTP server.
+- Text, JSON and error response helpers.
+- Seven optional example tools.
+- ESM support and TypeScript declarations.
+
+## Requirements
+
+Node.js 22 or later is recommended, subject to the installed SDK requirements.
 
 ## Installation
 
-After v1.2.0 is published:
-
 ```bash
-npm install @wachirut/my-mcp@1.2.0 zod
+npm init -y
+npm install @wachirut/my-mcp@1.2.1 zod
 ```
 
-Use a Node.js version supported by the installed MCP SDK. Node.js 22 or later is recommended for this project.
+## Quick start — STDIO
 
-## Quick start
-
-Create an ESM file named `server.mjs`:
+Create `server.mjs`:
 
 ```javascript
 import { createServer, serveStdio, textResponse } from '@wachirut/my-mcp';
@@ -48,17 +50,112 @@ server.registerTool('hello', {
 await serveStdio(server);
 ```
 
-Test using MCP Inspector:
+Test with MCP Inspector:
 
 ```bash
 npx @modelcontextprotocol/inspector node server.mjs
 ```
 
-STDIO servers are launched by the client. Write diagnostic logs to stderr, not stdout, to avoid corrupting protocol messages.
+Select STDIO, connect, list tools and call `hello` with `name` set to `auice`. Expected result: `Hello, auice!`
+
+STDIO servers are launched by the client. Write diagnostic logs to stderr, not stdout.
+
+## Streamable HTTP
+
+The bundled HTTP server exposes the seven example tools. It listens on `127.0.0.1` by default and does not require TLS for local testing.
+
+### Run from the installed npm package
+
+From the project where the package was installed:
+
+```bash
+node node_modules/@wachirut/my-mcp/build/http.js
+```
+
+This runs the bundled example entry point directly; it is not a public library import or a stable subpath export.
+
+### Run from source
+
+```bash
+git clone https://github.com/imauice/my-mcp.git
+cd my-mcp
+npm install
+npm run build
+npm run start:http
+```
+
+### Endpoints
+
+| Method | URL | Purpose |
+| --- | --- | --- |
+| MCP transport | `http://localhost:3000/mcp` | Streamable HTTP endpoint |
+| GET | `http://localhost:3000/health` | Health check |
+
+Expected health response:
+
+```json
+{"status":"ok"}
+```
+
+PowerShell health check:
+
+```powershell
+Invoke-RestMethod http://localhost:3000/health
+```
+
+### Change the port
+
+PowerShell:
+
+```powershell
+$env:PORT = '3001'
+node node_modules/@wachirut/my-mcp/build/http.js
+```
+
+Linux/macOS:
+
+```bash
+PORT=3001 node node_modules/@wachirut/my-mcp/build/http.js
+```
+
+Update the Inspector endpoint accordingly.
+
+### Test with MCP Inspector
+
+Keep the HTTP server running. In a second terminal:
+
+```bash
+npx @modelcontextprotocol/inspector
+```
+
+1. Select Streamable HTTP.
+2. Enter `http://localhost:3000/mcp` (or the configured port).
+3. Connect and list tools.
+4. Call `add_numbers` with `a: 10` and `b: 20`. Expected numeric result: 30.
+
+### HTTP client configuration
+
+For clients that support URL-based `mcpServers` configuration:
+
+```json
+{
+  "mcpServers": {
+    "my-mcp-http": {
+      "url": "http://localhost:3000/mcp"
+    }
+  }
+}
+```
+
+Configuration formats vary by client. A remote client cannot access your machine's localhost directly.
+
+### HTTP limitations and deployment
+
+The bundled HTTP server registers the example tools internally. Custom HTTP server integration through a reusable `serveHttp()` export is not available in v1.2.1. The bundled server is intended for local development; before public deployment, configure HTTPS (for example, TLS termination at Nginx), host/origin validation, authentication, authorization and rate limiting. Do not expose the unauthenticated example server publicly.
 
 ## Example tools
 
-The server factory does not register tools automatically. To enable the bundled tools:
+The server factory does not register tools automatically. To enable the bundled tools in a custom STDIO server:
 
 ```javascript
 import { createServer, serveStdio, registerExampleTools } from '@wachirut/my-mcp';
@@ -73,33 +170,33 @@ await serveStdio(server);
 | `greet` | Greet someone | `name` |
 | `add_numbers` | Add two numbers | `a`, `b` |
 | `calculate` | Basic arithmetic | `a`, `b`, `operation` |
-| `get_current_time` | Get local time in a timezone | `timezone` |
+| `get_current_time` | Local time in a timezone | `timezone` |
 | `calculate_bmi` | Calculate BMI | `weight` (kg), `height` (cm) |
 | `generate_uuid` | Generate a UUID v4 | None |
-| `get_server_info` | Return example server information | None |
+| `get_server_info` | Example server information | None |
 
 ## CLI
 
-Run the bundled STDIO server (after release):
+Run the bundled STDIO server:
 
 ```bash
-npx -y @wachirut/my-mcp@1.2.0
+npx -y @wachirut/my-mcp@1.2.1
 ```
 
-Example configuration for clients supporting `mcpServers`:
+Example client configuration:
 
 ```json
 {
   "mcpServers": {
     "my-mcp": {
       "command": "npx",
-      "args": ["-y", "@wachirut/my-mcp@1.2.0"]
+      "args": ["-y", "@wachirut/my-mcp@1.2.1"]
     }
   }
 }
 ```
 
-Client configuration varies by application. On Windows, some clients may require `npx.cmd` or a command-shell wrapper.
+On Windows, some clients may require `npx.cmd` or a command-shell wrapper.
 
 ## Public API
 
@@ -108,16 +205,14 @@ Client configuration varies by application. On Windows, some clients may require
 | `createServer(options)` | Create an MCP server without example tools |
 | `ServerOptions` | TypeScript server configuration type |
 | `serveStdio(server)` | Connect a server to STDIO |
-| `registerExampleTools(server)` | Register the seven example tools |
+| `registerExampleTools(server)` | Register seven example tools |
 | `textResponse(text)` | Create a text tool result |
 | `jsonResponse(data)` | Serialize JSON into a text tool result |
 | `errorResponse(message)` | Create an error tool result |
 
-`jsonResponse` returns serialized text, not MCP structured content. `serveHttp()` is planned and is not yet part of the public library API.
+`jsonResponse` returns serialized text, not MCP structured content.
 
 ## Development from source
-
-From the project directory:
 
 ```bash
 npm install
@@ -126,26 +221,11 @@ npm run build
 npm start
 ```
 
-Test the bundled CLI:
+Test the CLI:
 
 ```bash
 npx @modelcontextprotocol/inspector node build/cli/index.js
 ```
-
-### Streamable HTTP example
-
-```bash
-npm run build
-npm run start:http
-```
-
-Default local endpoint: `http://localhost:3000/mcp`
-
-Health check: `http://localhost:3000/health`
-
-Open MCP Inspector, select Streamable HTTP, and enter the endpoint. Keep the HTTP server running while testing.
-
-Before exposing the endpoint publicly, configure HTTPS, host/origin validation, authentication and authorization where needed, and rate limiting. The example is not a production security configuration.
 
 ## Project structure
 
@@ -161,28 +241,30 @@ src/
 └── http.ts               # HTTP example entry point
 ```
 
-## Release checklist
+## Packaging and release checklist
+
+The generated `build/` directory is excluded from Git but included in the npm package. The `prepack` script compiles TypeScript before packaging.
 
 - Run `npm run typecheck` and `npm run build`.
 - Test the CLI and all example tools with MCP Inspector.
-- Test the HTTP example separately.
+- Test the HTTP server and health endpoint separately.
 - Add and run automated tests (`npm test`).
-- Run `npm pack --dry-run` and inspect the packaged entry points and declarations.
-- Run `npm pack` and install the generated tarball in a separate test project.
-- Verify imports and CLI execution before publishing.
-- Publish with `npm publish` only when the release is ready.
+- Run `npm pack --dry-run` and inspect entry points and declarations.
+- Run `npm pack` and install the tarball in a separate project.
+- Verify public imports, CLI and HTTP execution before publishing.
+- Publish only when the release is ready.
 
 ## Roadmap
 
-- [ ] Complete reusable Streamable HTTP transport API.
-- [ ] Add unit and integration tests.
-- [ ] Add project generator CLI.
-- [ ] Add resource and prompt examples.
-- [ ] Add production security and deployment guidance.
+- [ ] Reusable Streamable HTTP transport API.
+- [ ] Unit and integration tests.
+- [ ] Project generator CLI.
+- [ ] Resource and prompt examples.
+- [ ] Production security and deployment guidance.
 
 ## MCP Registry
 
-This package is intended primarily as a developer library distributed through npm. Publishing to the official MCP Registry is optional and separate from npm publishing. Registry registration is not required to build or run a server using this library.
+This package is primarily a developer library distributed through npm. Publishing to the official MCP Registry is optional and separate from npm publishing. Registry registration is not required to build or run a server using this library.
 
 ## License
 
