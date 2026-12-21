@@ -1,7 +1,6 @@
 import { McpServer, createMcpHandler } from '@modelcontextprotocol/server';
 import express from 'express';
 import { toNodeHandler } from '@modelcontextprotocol/node';
-import * as z from 'zod/v4';
 
 import { registerTools } from './tools/index.js';
 
