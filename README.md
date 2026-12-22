@@ -5,7 +5,7 @@
 
 A lightweight TypeScript starter library for building Model Context Protocol (MCP) servers using the official MCP SDK.
 
-**Release:** v1.2.1
+**Release:** v1.3.0
 
 - [GitHub repository](https://github.com/imauice/my-mcp)
 - [npm package](https://www.npmjs.com/package/@wachirut/my-mcp)
@@ -26,7 +26,7 @@ Node.js 22 or later is recommended, subject to the installed SDK requirements.
 
 ```bash
 npm init -y
-npm install @wachirut/my-mcp@1.2.1 zod
+npm install @wachirut/my-mcp@1.3.0 zod
 ```
 
 ## Quick start — STDIO
@@ -151,9 +151,9 @@ Configuration formats vary by client. A remote client cannot access your machine
 
 ### HTTP limitations and deployment
 
-The bundled HTTP server registers the example tools internally. Custom HTTP server integration is available from source through the reusable `serveHttp()` export (not included in the published v1.2.1 package). The bundled server is intended for local development; before public deployment, configure HTTPS (for example, TLS termination at Nginx), host/origin validation, authentication, authorization and rate limiting. Do not expose the unauthenticated example server publicly.
+The bundled HTTP server registers the example tools internally. Custom HTTP server integration is available from source through the reusable `serveHttp()` export (included in v1.3.0 once published). The bundled server is intended for local development; before public deployment, configure HTTPS (for example, TLS termination at Nginx), host/origin validation, authentication, authorization and rate limiting. Do not expose the unauthenticated example server publicly.
 
-### Reusable Streamable HTTP API (next release)
+### Reusable Streamable HTTP API (v1.3.0)
 
 Use a server **factory**, not a shared server instance: each client session needs an independent MCP server.
 
@@ -208,7 +208,7 @@ await serveStdio(server);
 Run the bundled STDIO server:
 
 ```bash
-npx -y @wachirut/my-mcp@1.2.1
+npx -y @wachirut/my-mcp@1.3.0
 ```
 
 Example client configuration:
@@ -218,7 +218,7 @@ Example client configuration:
   "mcpServers": {
     "my-mcp": {
       "command": "npx",
-      "args": ["-y", "@wachirut/my-mcp@1.2.1"]
+      "args": ["-y", "@wachirut/my-mcp@1.3.0"]
     }
   }
 }
@@ -233,8 +233,8 @@ On Windows, some clients may require `npx.cmd` or a command-shell wrapper.
 | `createServer(options)` | Create an MCP server without example tools |
 | `ServerOptions` | TypeScript server configuration type |
 | `serveStdio(server)` | Connect a server to STDIO |
-| `serveHttp(factory, options)` | Serve custom MCP tools over Streamable HTTP (next release) |
-| `HttpOptions` | TypeScript HTTP transport configuration type (next release) |
+| `serveHttp(factory, options)` | Serve custom MCP tools over Streamable HTTP |
+| `HttpOptions` | TypeScript HTTP transport configuration type |
 | `registerExampleTools(server)` | Register seven example tools |
 | `textResponse(text)` | Create a text tool result |
 | `jsonResponse(data)` | Serialize JSON into a text tool result |
@@ -287,7 +287,7 @@ The generated `build/` directory is excluded from Git but included in the npm pa
 
 ## Roadmap
 
-- [x] Reusable Streamable HTTP transport API (source; next release).
+- [x] Reusable Streamable HTTP transport API (v1.3.0).
 - [ ] Unit and integration tests.
 - [ ] Project generator CLI.
 - [ ] Resource and prompt examples.
