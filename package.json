@@ -1,4 +1,3 @@
-
 {
   "name": "@wachirut/my-mcp",
   "version": "1.3.0",
@@ -21,7 +20,7 @@
     "start": "node build/cli/index.js",
     "start:http": "node build/http.js",
     "typecheck": "tsc --noEmit",
-    "test": "node --test",
+    "test": "npm run build && node --test test/*.test.js",
     "prepack": "npm run build"
   },
   "keywords": [
