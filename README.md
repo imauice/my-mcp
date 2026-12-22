@@ -279,7 +279,7 @@ The generated `build/` directory is excluded from Git but included in the npm pa
 - Run `npm run typecheck` and `npm run build`.
 - Test the CLI and all example tools with MCP Inspector.
 - Test the HTTP server and health endpoint separately.
-- Add and run automated tests (`npm test`).
+- Run automated HTTP transport tests (`npm test`); this builds the package first.
 - Run `npm pack --dry-run` and inspect entry points and declarations.
 - Run `npm pack` and install the tarball in a separate project.
 - Verify public imports, CLI and HTTP execution before publishing.
