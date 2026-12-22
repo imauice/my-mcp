@@ -1,33 +1,11 @@
-import { McpServer, createMcpHandler } from '@modelcontextprotocol/server';
-import express from 'express';
-import { toNodeHandler } from '@modelcontextprotocol/node';
-
+import { createServer } from './core/server.js';
 import { registerTools } from './tools/index.js';
+import { serveHttp } from './transports/http.js';
 
-function buildServer(): McpServer {
-    const server = new McpServer({
-        name: 'my-mcp',
-        version: '1.0.0'
-    });
-
+await serveHttp(() => {
+    const server = createServer({ name: 'my-mcp', version: '1.0.0' });
     registerTools(server);
-
     return server;
-}
-
-const app = express();
-
-const handler = createMcpHandler(buildServer);
-
-app.all('/mcp', toNodeHandler(handler));
-
-app.get('/health', (req, res) => {
-    res.json({ status: 'ok' });
-});
-
-const port = Number(process.env.PORT || 3000);
-
-app.listen(port, '127.0.0.1', () => {
-    console.log(`MCP Server running on port ${port}`);
-    console.log(`Endpoint: http://localhost:${port}/mcp`);
+}, {
+    port: Number(process.env.PORT ?? 3000)
 });
