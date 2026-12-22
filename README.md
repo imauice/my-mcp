@@ -151,7 +151,35 @@ Configuration formats vary by client. A remote client cannot access your machine
 
 ### HTTP limitations and deployment
 
-The bundled HTTP server registers the example tools internally. Custom HTTP server integration through a reusable `serveHttp()` export is not available in v1.2.1. The bundled server is intended for local development; before public deployment, configure HTTPS (for example, TLS termination at Nginx), host/origin validation, authentication, authorization and rate limiting. Do not expose the unauthenticated example server publicly.
+The bundled HTTP server registers the example tools internally. Custom HTTP server integration is available from source through the reusable `serveHttp()` export (not included in the published v1.2.1 package). The bundled server is intended for local development; before public deployment, configure HTTPS (for example, TLS termination at Nginx), host/origin validation, authentication, authorization and rate limiting. Do not expose the unauthenticated example server publicly.
+
+### Reusable Streamable HTTP API (next release)
+
+Use a server **factory**, not a shared server instance: each client session needs an independent MCP server.
+
+```javascript
+import { createServer, serveHttp, textResponse } from '@wachirut/my-mcp';
+import * as z from 'zod/v4';
+
+const listener = await serveHttp(() => {
+  const server = createServer({ name: 'product-mcp', version: '1.0.0' });
+  server.registerTool('hello', {
+    description: 'Greet a user',
+    inputSchema: z.object({ name: z.string() })
+  }, async ({ name }) => textResponse(`Hello, ${name}!`));
+  return server;
+}, {
+  host: '127.0.0.1',
+  port: 3000,
+  path: '/mcp',
+  healthPath: '/health'
+});
+
+// Close the HTTP listener when shutting down:
+// listener.close();
+```
+
+The helper returns Node's HTTP `Server` for lifecycle management. Set `healthPath: false` to disable health checks, and supply `middleware` (Express request handlers) for authentication. For internet deployment, add TLS, Origin/Host validation, authorization and rate limiting at the application or reverse proxy layer. The default bind address is loopback only.
 
 ## Example tools
 
@@ -205,6 +233,8 @@ On Windows, some clients may require `npx.cmd` or a command-shell wrapper.
 | `createServer(options)` | Create an MCP server without example tools |
 | `ServerOptions` | TypeScript server configuration type |
 | `serveStdio(server)` | Connect a server to STDIO |
+| `serveHttp(factory, options)` | Serve custom MCP tools over Streamable HTTP (next release) |
+| `HttpOptions` | TypeScript HTTP transport configuration type (next release) |
 | `registerExampleTools(server)` | Register seven example tools |
 | `textResponse(text)` | Create a text tool result |
 | `jsonResponse(data)` | Serialize JSON into a text tool result |
@@ -234,6 +264,7 @@ src/
 ├── index.ts              # Public library exports
 ├── core/server.ts        # Server factory
 ├── transports/stdio.ts   # STDIO transport
+├── transports/http.ts    # Reusable Streamable HTTP transport
 ├── utils/response.ts     # Response helpers
 ├── tools/                # Modular example tools
 │   └── index.ts          # Tool registration
@@ -256,7 +287,7 @@ The generated `build/` directory is excluded from Git but included in the npm pa
 
 ## Roadmap
 
-- [ ] Reusable Streamable HTTP transport API.
+- [x] Reusable Streamable HTTP transport API (source; next release).
 - [ ] Unit and integration tests.
 - [ ] Project generator CLI.
 - [ ] Resource and prompt examples.
